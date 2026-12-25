@@ -197,10 +197,9 @@ function App() {
           </div>
         ) : null}
 
-        {/* Three-column layout for tables */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-4 md:grid-cols-2">
           {/* Tasks column */}
-          <div className="lg:col-span-1">
+          <div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-4">
               {/* Add new button and form inside task window */}
               <div className="mb-4">
@@ -239,7 +238,7 @@ function App() {
           </div>
 
           {/* Groceries column */}
-          <div className="lg:col-span-1">
+          <div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-4">
               {groceries.error ? (
                 <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4">
