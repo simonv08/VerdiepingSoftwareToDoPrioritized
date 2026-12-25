@@ -1,119 +1,20 @@
-# Fix Google OAuth origin_mismatch Error
+# Fix Google sign-in
 
-## Problem
+Web sign-in uses Firebase Authentication's Google popup flow. This avoids starting Google's direct JavaScript OAuth flow from the app's origin, which can fail with `Error 400: origin_mismatch`.
 
-Google OAuth requires JavaScript origins to be registered in Google Cloud Console. Your app is running from an origin that's not registered.
+## Firebase setup
 
-## Your Origins
+1. Open [Firebase Console](https://console.firebase.google.com/) and select project `todo-6ba77`.
+2. Go to **Authentication → Sign-in method** and enable **Google**.
+3. Go to **Authentication → Settings → Authorized domains**.
+4. Add `localhost` for local development and the hostname where the app is deployed. For Firebase Hosting, add `todo-6ba77.web.app` and `todo-6ba77.firebaseapp.com`.
 
-Based on your setup, register these in Google Cloud Console:
+Enter hostnames only: don't include `https://`, a path, or a port. If the app uses a custom domain, add that hostname too.
 
-### Development
+## If sign-in still fails
 
-```
-http://localhost:5173
-http://localhost:3000
-```
+- Confirm the browser's current hostname is in Firebase Authentication's authorized domains.
+- Confirm Google is enabled as a sign-in provider in the same Firebase project used by the app.
+- If the Calendar integration is enabled, it still uses a separate direct Google OAuth flow. Register that page's exact origin (scheme, hostname, and port) under **Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client IDs → Authorized JavaScript origins**.
 
-### Production (Firebase Hosting)
-
-```
-https://todo-6ba77.firebaseapp.com
-https://todo-6ba77.web.app
-```
-
-### Android/Capacitor (for later)
-
-```
-capacitor://localhost
-```
-
-## Step-by-Step Fix
-
-### 1. Go to Google Cloud Console
-
-1. Visit: https://console.cloud.google.com
-2. Select your project (based on your Client ID: `188476231988-...`)
-3. Go to **APIs & Services** > **Credentials**
-
-### 2. Edit OAuth 2.0 Client
-
-1. Find your **Web client** in the credentials list
-2. Click the **edit icon** (pencil) next to it
-3. Under **Authorized JavaScript origins**, click **Add URI**
-
-### 3. Add Your Origins
-
-Add each of these:
-
-**For Development:**
-
-- `http://localhost:5173`
-
-**For Production (add later when ready):**
-
-- `https://todo-6ba77.firebaseapp.com`
-- `https://todo-6ba77.web.app`
-
-### 4. Save Changes
-
-Click **Save** at the bottom of the dialog.
-
-### 5. Restart Your Dev Server
-
-```bash
-cd todo-app
-npm run dev
-```
-
-The server must be running on the **exact same URL** you registered. If Vite shows a different port (e.g., 5174), you need to either:
-
-- Register that new port in Google Cloud Console, OR
-- Configure Vite to use port 5173
-
-### 6. Clear Browser Cache
-
-1. Open DevTools (F12)
-2. Go to **Application** tab
-3. Clear **localStorage** and **sessionStorage**
-4. Close and reopen the app
-
-## Verify It Works
-
-You should now be able to click "Sign in with Google" without the origin_mismatch error.
-
-## For Capacitor/Android (Optional)
-
-If using the mobile app, also add:
-
-- `capacitor://localhost`
-- `ionic://localhost`
-
-## Troubleshooting
-
-| Issue                         | Solution                                                |
-| ----------------------------- | ------------------------------------------------------- |
-| Still getting origin_mismatch | Clear browser cache, restart dev server on correct port |
-| Port number is different      | Update Google Cloud to use the actual port (e.g., 5174) |
-| Changes not applying          | Wait 1-2 minutes for Google to update credentials       |
-| Wrong project selected        | Verify project ID matches your Client ID                |
-
-## How to Find Your Project ID
-
-188476231988-b5rm9c3319bgmkkud4kehqrn5vgmko4l.apps.googleusercontent.com
-Your Client ID is: ``
-
-The first number (`188476231988`) is your **Project ID**. Use this to find the correct project in Google Cloud Console.
-
-## When You Deploy to Production
-
-After deploying to Firebase Hosting, update Google Cloud Console with your actual Firebase URLs:
-
-- `https://todo-6ba77.firebaseapp.com`
-- `https://todo-6ba77.web.app`
-
-## References
-
-- [OAuth 2.0 Origin Mismatch Error](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#authorization-errors-origin-mismatch)
-- [OAuth 2.0 Setup Guide](https://developers.google.com/identity/protocols/oauth2)
-- [React OAuth Provider Docs](https://www.npmjs.com/package/@react-oauth/google)
+Changes to Google or Firebase authentication settings can take a few minutes to apply.

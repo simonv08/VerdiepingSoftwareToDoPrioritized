@@ -3,6 +3,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithCredential,
+  signInWithPopup,
   signOut,
   type Auth,
   type User,
@@ -10,7 +11,6 @@ import {
 import { getFirebase } from '../service/firebase'
 import { Capacitor } from '@capacitor/core'
 import { SocialLogin } from '@capgo/capacitor-social-login'
-import { useGoogleLogin } from '@react-oauth/google'
 
 type AuthState = {
   user: User | null
@@ -68,22 +68,6 @@ export function useAuth(): AuthResult {
     }
   }, [])
 
-  const webLogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      if (!authRef) return
-      emit({ ...cachedState, loading: true, error: null })
-      try {
-        const credential = GoogleAuthProvider.credential(null, tokenResponse.access_token)
-        await signInWithCredential(authRef, credential)
-      } catch (e) {
-        emit({ ...cachedState, loading: false, error: friendlyAuthError(e) })
-      }
-    },
-    onError: (error) => {
-      emit({ ...cachedState, loading: false, error: 'Google Login Failed: ' + error })
-    }
-  })
-
   const doGoogleSignIn = useCallback(async () => {
     ensureAuthInit()
     if (!authRef) return
@@ -104,11 +88,11 @@ export function useAuth(): AuthResult {
         }
       }
 
-      webLogin()
+      await signInWithPopup(authRef, new GoogleAuthProvider())
     } catch (e) {
       emit({ ...cachedState, loading: false, error: friendlyAuthError(e) })
     }
-  }, [webLogin])
+  }, [])
 
   const doSignOut = useCallback(async () => {
     ensureAuthInit()

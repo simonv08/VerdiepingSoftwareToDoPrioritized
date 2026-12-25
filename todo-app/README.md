@@ -23,10 +23,12 @@ Deze app gebruikt Firebase (Auth + Firestore). Je data staat per gebruiker in Fi
 
 1. Maak een Firebase project
 2. Voeg een **Web App** toe (Project settings → Your apps → Web app)
-3. Zet **Authentication** aan → Sign-in method → **Google** (aanrader voor cross-device)
-4. Authentication → Settings → Authorized domains → voeg `localhost` toe (voor development)
+3. Zet **Authentication** aan → Sign-in method → **Google**
+4. Authentication → Settings → Authorized domains → voeg `localhost` toe voor development en je productiehost toe (bijvoorbeeld `todo-6ba77.web.app` en `todo-6ba77.firebaseapp.com`)
 5. Zet **Cloud Firestore** aan
 6. Maak een `todo-app/.env` op basis van `.env.example` en vul je Firebase config in
+
+Web login uses Firebase Auth's Google popup flow. Add hostnames (without `https://` or a port) to Firebase Authentication's **Authorized domains**; do not add them as Google OAuth JavaScript origins for this login flow.
 
 Voorbeeld rules (iets strakker):
 
